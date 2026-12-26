@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alege playlist-ul</title>
+  <style>
+    :root {
+      --bg: #0b2226;
+      --card: #103238;
+      --accent: #14b8a6;
+      --unlocked: #16a34a;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 40px;
+    }
+    .wrap { max-width: 440px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin: 0 0 6px; }
+    p { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card img {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+    .meta { flex: 1; min-width: 0; }
+    .title { font-weight: 700; font-size: 1.05rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .btn.open { background: var(--unlocked); }
+    .note {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Alege vibe-ul cursei</h1>
+    <p>Plată unică, 5 lei. Linkul rămâne salvat pe telefonul tău.</p>
+    <div id="list"></div>
+    <div class="note">Deblocarea se păstrează în browserul acestui dispozitiv.</div>
+  </main>
+
+  <script>
+    const PLAYLISTS = [
+      {
+        key: "femei",
+        title: "Femei",
+        subtitle: "Pop, R&B, vocals",
+        icon: "icon_femei.png",
+        stripeUrl: "https://buy.stripe.com/INLOCUIESTE_FEMEI",
+        playlistUrl: "https://open.spotify.com/playlist/INLOCUIESTE_FEMEI"
+      },
+      {
+        key: "barbati",
+        title: "Bărbați",
+        subtitle: "Hip-hop melodic, beats",
+        icon: "icon_barbati.png",
+        stripeUrl: "https://buy.stripe.com/INLOCUIESTE_BARBATI",
+        playlistUrl: "https://open.spotify.com/playlist/INLOCUIESTE_BARBATI"
+      },
+      {
+        key: "house",
+        title: "Deep House",
+        subtitle: "Groove de noapte",
+        icon: "icon_deep_house.png",
+        stripeUrl: "https://buy.stripe.com/INLOCUIESTE_HOUSE",
+        playlistUrl: "https://open.spotify.com/playlist/INLOCUIESTE_HOUSE"
+      }
+    ];
+
+    const STORAGE_KEY = "unlocked_playlists_v1";
+    const params = new URLSearchParams(window.location.search);
+    const unlockParam = params.get("unlock");
+
+    const unlocked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    if (unlockParam && PLAYLISTS.some(p => p.key === unlockParam)) {
+      unlocked.add(unlockParam);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlocked]));
+      params.delete("unlock");
+      const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
+      window.history.replaceState({}, "", cleanUrl);
+    }
+
+    const listEl = document.getElementById("list");
+    PLAYLISTS.forEach(p => {
+      const isUnlocked = unlocked.has(p.key);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${p.icon}" alt="${p.title}" />
+        <div class="meta">
+          <div class="title">${p.title}</div>
+          <div class="sub">${p.subtitle}</div>
+        </div>
+        <a class="btn ${isUnlocked ? "open" : ""}"
+           href="${isUnlocked ? p.playlistUrl : p.stripeUrl}"
+           ${isUnlocked ? 'target="_blank" rel="noopener"' : ""}>
+          ${isUnlocked ? "Deschide" : "5 lei"}
+        </a>
+      `;
+      listEl.appendChild(card);
+    });
+  </script>
+</body>
+</html>
