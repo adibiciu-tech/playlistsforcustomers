@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alege playlist-ul</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #f4f5f7;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #111827;
+      --unlocked: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 40px;
+    }
+    .wrap { max-width: 440px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin: 0 0 6px; }
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 20px;
+      font-size: 0.92rem;
+      line-height: 1.38;
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      border: 0;
+      cursor: pointer;
+    }
+    .btn.open { background: var(--unlocked); }
+    .btn.copy {
+      background: #e5e7eb;
+      color: #111827;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+    .meta {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+    }
+    .title { font-weight: 700; font-size: 1.05rem; }
+    .desc {
+      margin-top: 3px;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .card img {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      object-fit: contain;
+      padding: 4px;
+      background: transparent;
+    }
+    .card img.house-icon {
+      transform: scale(0.95);
+    }
+    .note {
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Alege playlist-ul</h1>
+    <p class="subtitle">Plată unică, 5 lei. Chitanța o ai pe email (poți răspunde acolo dacă pierzi linkul).</p>
+    <div id="list"></div>
+    <div class="note">
+      După plată, apasă Save pe YouTube ca să-l ai mereu în cont.
+    </div>
+  </main>
+
+  <script>
+    const PLAYLISTS = [
+      {
+        key: "femei",
+        title: "Femei",
+        desc: "Pop, R&B și piese relaxante",
+        icon: "femei.png",
+        stripeUrl: "https://buy.stripe.com/3cI5kv8tz2skbiWbG5dwc00",
+        playlistUrl: "https://www.youtube.com/watch?v=5-V1KTuRluo&list=PLWedwUwWZz7AbUwPyolxJhfrKJOM0bfOO"
+      },
+      {
+        key: "barbati",
+        title: "Bărbați",
+        desc: "Hip-hop, trap și piese tari",
+        icon: "barbati.png",
+        stripeUrl: "https://buy.stripe.com/28EeV58tz7ME4Uy7pPdwc01",
+        playlistUrl: "https://www.youtube.com/watch?v=jdbQYDkNjfk&list=PLWedwUwWZz7Avn4Jvw_HdGR9xGYt5zEYV&pp=sAgC"
+      },
+      {
+        key: "house",
+        title: "Deep House",
+        desc: "Mixuri deep house",
+        icon: "deep%20house.png",
+        stripeUrl: "https://buy.stripe.com/4gMbIT25bc2U5YC25vdwc02",
+        playlistUrl: "https://www.youtube.com/watch?v=PNVegqMOyQg&list=PLWedwUwWZz7D8E5A8ZVAbPgMoHHSMYm74&pp=sAgC"
+      }
+    ];
+
+    const STORAGE_KEY = "unlocked_playlists_v1";
+    const params = new URLSearchParams(window.location.search);
+    const unlockParam = params.get("unlock");
+
+    const unlocked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    if (unlockParam && PLAYLISTS.some(p => p.key === unlockParam)) {
+      unlocked.add(unlockParam);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlocked]));
+      params.delete("unlock");
+      const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
+      window.history.replaceState({}, "", cleanUrl);
+    }
+
+    const listEl = document.getElementById("list");
+    PLAYLISTS.forEach(p => {
+      const isUnlocked = unlocked.has(p.key);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="actions">
+          <a class="btn ${isUnlocked ? "open" : ""}"
+             href="${isUnlocked ? p.playlistUrl : p.stripeUrl}"
+             ${isUnlocked ? 'target="_blank" rel="noopener"' : ""}>
+            ${isUnlocked ? "Deschide" : "5 lei"}
+          </a>
+          ${isUnlocked ? `<button class="btn copy" type="button" data-url="${p.playlistUrl}">Copiază</button>` : ""}
+        </div>
+        <div class="meta">
+          <div class="title">${p.title}</div>
+          <div class="desc">${p.desc}</div>
+        </div>
+        <img class="${p.key === "house" ? "house-icon" : ""}" src="${p.icon}" alt="${p.title}" />
+      `;
+      listEl.appendChild(card);
+    });
+
+    listEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".copy");
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.url);
+        const old = btn.textContent;
+        btn.textContent = "Copiat";
+        setTimeout(() => { btn.textContent = old; }, 1500);
+      } catch {
+        prompt("Copiază linkul:", btn.dataset.url);
+      }
+    });
+  </script>
+</body>
+</html>
